@@ -48,7 +48,7 @@ The numerical gradient check is the proof that those backward formulas are right
 
 - What a confusion matrix shows that a single accuracy number hides.
 
-A single accuracy number hides which mistakes are left. 97.6% on the test set still leaves a few hundred wrong digits. The confusion matrix shows which pairs those are — usually 4 confused with 9, and 3 with 5 — and the misclassified grid shows that many of those images are messy handwriting a person would find hard to acknowledge. 
+A single accuracy number hides which mistakes are left. 97.6% on the test set still leaves a few hundred wrong digits. On this run the most common mix-up is a 4 predicted as a 9 (13 times). Next are 2s read as 8 or 7 (9 times each). 5 predicted as 3 happens 8 times, so 3 and 5 do get confused, but they are not the top pair. The misclassified grid shows that many of those images are messy handwriting a person would find hard to read. 
 
 ## How to run
 
