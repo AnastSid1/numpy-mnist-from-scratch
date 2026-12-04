@@ -60,8 +60,8 @@ class Dense:
           broadcasts across the batch (it is added to every row).
         - Do not apply ReLU or softmax here. This layer is only the linear bit.
         """
-        # TODO: cache x, then return x @ W + b
-        raise NotImplementedError("Dense.forward")
+        self.x = x
+        return x @ self.W + self.b
 
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """Backprop through the linear transform.
@@ -92,8 +92,10 @@ class Dense:
 
         ``self.x`` is the cache from ``forward``. Call ``forward`` first.
         """
-        # TODO: set self.dW and self.db, return dx
-        raise NotImplementedError("Dense.backward")
+        x = self.x
+        self.dW = x.T @ dout
+        self.db = dout.sum(axis=0)
+        return dout @ self.W.T
 
 
 class ReLU:
@@ -124,8 +126,8 @@ class ReLU:
           At exactly 0 the derivative is undefined; treating 0 as "off"
           (mask False) is the usual choice.
         """
-        # TODO: cache a mask of positive entries and return max(0, x)
-        raise NotImplementedError("ReLU.forward")
+        self.mask = x > 0
+        return np.maximum(0, x)
 
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """Backprop through ReLU.
@@ -144,8 +146,7 @@ class ReLU:
         -----
         ``dx = dout * self.mask``  (True/False becomes 1/0).
         """
-        # TODO: return dout where the mask is True, else 0
-        raise NotImplementedError("ReLU.backward")
+        return dout * self.mask
 
 
 class SoftmaxCrossEntropy:
@@ -190,8 +191,13 @@ class SoftmaxCrossEntropy:
         3. Use ``np.log(probs + 1e-12)`` so ``log(0)`` can never happen.
         4. Loss is the *mean* over the batch, not the sum.
         """
-        # TODO: stable softmax, cache probs and y, return mean cross-entropy
-        raise NotImplementedError("SoftmaxCrossEntropy.forward")
+        shifted = logits - logits.max(axis=1, keepdims=True)
+        exp = np.exp(shifted)
+        probs = exp / exp.sum(axis=1, keepdims=True)
+        self.probs = probs
+        self.y = y_onehot
+        loss = -np.sum(y_onehot * np.log(probs + 1e-12), axis=1)
+        return float(np.mean(loss))
 
     def backward(self) -> np.ndarray:
         """Gradient of the mean cross-entropy with respect to the logits.
@@ -208,5 +214,5 @@ class SoftmaxCrossEntropy:
 
         No extra input is needed — everything was cached in ``forward``.
         """
-        # TODO: return (probs - y) / batch_size
-        raise NotImplementedError("SoftmaxCrossEntropy.backward")
+        batch_size = self.probs.shape[0]
+        return (self.probs - self.y) / batch_size

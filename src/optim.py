@@ -58,5 +58,10 @@ class SGD:
         ``param += ...``). Do not replace ``param`` with a new array, or
         the layer will keep pointing at the old one.
         """
-        # TODO: update each parameter in place using its gradient
-        raise NotImplementedError("SGD.step")
+        for i, (param, grad) in enumerate(self.model.params_and_grads()):
+            if self.momentum == 0:
+                param -= self.lr * grad
+            else:
+                velocity = self.momentum * self.velocities[i] - self.lr * grad
+                self.velocities[i] = velocity
+                param += velocity

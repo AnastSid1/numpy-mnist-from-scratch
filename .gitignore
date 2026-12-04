@@ -1,6 +1,7 @@
 # Downloaded data and training outputs
 data/
-outputs/
+outputs/*
+!outputs/*.png
 
 # Python
 __pycache__/
