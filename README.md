@@ -32,11 +32,11 @@ I built the derivatives myself and checked them against a numerical (finite-diff
 
 - What backprop is actually doing, not just the name of the algorithm.
 
-Backprop is the loss sending a message backward through the network. Each layer receives "how much should your output change," turns that into "how much should your weights change," and passes a message to the layer before it. For the dense layer that is three multiplies: `dW = x.T @ dout`, `db = dout.sum(axis=0)`, and `dx = dout @ W.T`. ReLU only forwards the message where the input was positive. Everywhere else the input was turned into zero, so it had no effect on the loss and the gradient is zero. 
+Backprop is the loss sending a message backward through the network. That message is the chain rule: each layer multiplies the upstream gradient by its own local derivative. Each layer receives "how much should your output change," turns that into "how much should your weights change," and passes a message to the layer before it. For the dense layer that is three multiplies: `dW = x.T @ dout`, `db = dout.sum(axis=0)`, and `dx = dout @ W.T`. ReLU only forwards the message where the input was positive. Everywhere else the input was turned into zero, so it had no effect on the loss and the gradient is zero. 
 
 - Why softmax and cross-entropy are usually implemented as one layer.
 
-Softmax and cross-entropy are one layer because the separate derivatives are messy, and together they collapse. Softmax turns the 10 logits into probabilities that add up to 1. Cross-entropy is `-log` of the probability on the true digit. The gradient of that pair is just `(predicted probabilities − one-hot label) / batch size`: push the scores toward the correct class. 
+Softmax and cross-entropy are one layer because the separate derivatives are messy, and together they collapse. Combining them is also more numerically stable: the fused gradient never divides by a tiny probability. Softmax turns the 10 logits into probabilities that add up to 1. Cross-entropy is `-log` of the probability on the true digit. The gradient of that pair is just `(predicted probabilities − one-hot label) / batch size`: push the scores toward the correct class. 
 
 - Why you subtract the max logit before `exp` (numerical stability).
 
@@ -44,7 +44,7 @@ Before `exp`, each row subtracts its largest logit. `exp` of a large number over
 
 - How a numerical gradient check tells you a backward pass is right.
 
-The numerical gradient check is the proof that those backward formulas are right. The test nudges one input by a tiny amount, measures how the loss actually moves, and compares that slope to the gradient from `backward`. If they disagree, the formulas are wrong, even if training later looks like it is learning.
+The numerical gradient check confirms that those backward formulas are right. The test nudges one input by a tiny amount in both directions, measures how the loss actually moves, and compares that slope to the gradient from `backward`. It passes when the two gradients match to within a very small relative error (under `1e-6` in these tests). If they disagree, the formulas are wrong, even if training later looks like it is learning.
 
 - What a confusion matrix shows that a single accuracy number hides.
 
