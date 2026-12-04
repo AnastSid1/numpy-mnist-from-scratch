@@ -1,0 +1,20 @@
+# Downloaded data and training outputs
+data/
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+.python-version
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
